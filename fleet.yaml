@@ -1,0 +1,33 @@
+---
+defaultNamespace: external-dns
+
+helm:
+  chart: external-dns
+  repo: https://kubernetes-sigs.github.io/external-dns/
+  version: 1.14.3
+  releaseName: external-dns
+  
+  values:
+    provider: cloudflare
+    
+    env:
+      - name: CF_API_TOKEN
+        valueFrom:
+          secretKeyRef:
+            name: cloudflare-api-token-secret
+            namespace: cert-manager 
+            key: api-token
+    
+    extraArgs:
+      - --cloudflare-proxied=false
+      - --txt-owner-id=k8s-home-cluster
+    
+    domainFilters:
+      - stefenallen.com
+    
+    policy: sync
+
+    serviceAccount:
+      create: true
+      name: external-dns
+
